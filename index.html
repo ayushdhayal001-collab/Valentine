@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For You ❤️</title>
+    <style>
+        body {
+            background-color: #fff0f3;
+            background-image: radial-gradient(#ffccd5 20%, transparent 20%), radial-gradient(#ffccd5 20%, transparent 20%);
+            background-position: 0 0, 25px 25px;
+            background-size: 50px 50px;
+            font-family: 'Segoe UI', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            overflow: hidden;
+        }
+
+        .heart {
+            position: absolute;
+            color: #ffb3c1;
+            font-size: 20px;
+            animation: float 5s linear infinite;
+            z-index: 1;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(100vh) scale(0); opacity: 1; }
+            100% { transform: translateY(-10vh) scale(1.5); opacity: 0; }
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.85);
+            padding: 30px;
+            border-radius: 30px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            width: 85%;
+            max-width: 350px;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            max-height: 90vh; /* Prevents it from going off-screen */
+        }
+
+        h1 {
+            color: #d63384;
+            font-size: 1.6rem;
+            margin-bottom: 20px;
+        }
+
+        .buttons-group {
+            display: flex;
+            flex-direction: column; 
+            align-items: center;
+            gap: 20px; /* Space between buttons */
+            width: 100%;
+        }
+
+        button {
+            padding: 12px 25px;
+            font-size: 1rem;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.2s ease-out;
+            width: fit-content;
+        }
+
+        #yes-btn {
+            background-color: #4caf50;
+            color: white;
+            z-index: 2;
+        }
+
+        #no-btn {
+            background-color: #f44336;
+            color: white;
+            white-space: nowrap;
+        }
+    </style>
+</head>
+<body onclick="initAudio()">
+
+    <div class="container">
+        <h1 id="question">Will you be my Valentine? ❤️</h1>
+        <div class="buttons-group" id="btn-group">
+            <button id="yes-btn" onclick="celebrate()">Yessss!</button>
+            <button id="no-btn" onclick="rejectHandler()">no</button>
+        </div>
+    </div>
+
+    <script>
+        let audioCtx;
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                playDrum();
+            }
+        }
+
+        function playDrum() {
+            if (!audioCtx) return;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.frequency.setValueAtTime(100, audioCtx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+            gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.3);
+        }
+
+        function playWin() {
+            const notes = [523, 659, 783, 1046];
+            notes.forEach((f, i) => {
+                const osc = audioCtx.createOscillator();
+                const g = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.value = f;
+                g.gain.setValueAtTime(0.1, audioCtx.currentTime + i*0.1);
+                g.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + i*0.1 + 0.4);
+                osc.connect(g);
+                g.connect(audioCtx.destination);
+                osc.start(audioCtx.currentTime + i*0.1);
+                osc.stop(audioCtx.currentTime + i*0.1 + 0.4);
+            });
+        }
+
+        function createHeart() {
+            const h = document.createElement('div');
+            h.className = 'heart';
+            h.innerHTML = '❤️';
+            h.style.left = Math.random() * 100 + 'vw';
+            h.style.animationDuration = (Math.random() * 2 + 3) + 's';
+            document.body.appendChild(h);
+            setTimeout(() => h.remove(), 5000);
+        }
+        setInterval(createHeart, 500);
+
+        const noTexts = ["Really?", "Soch le", "Aisa kregi", "Ek aur chance", "Nopeeee", "Hahaa not happening"];
+        let noCount = 0;
+        let scale = 1;
+
+        function rejectHandler() {
+            playDrum();
+            const noBtn = document.getElementById('no-btn');
+            const yesBtn = document.getElementById('yes-btn');
+            
+            if (noCount < noTexts.length) {
+                noBtn.innerText = noTexts[noCount];
+                
+                // LIMITED GROWTH: scale increases by 0.15 instead of 0.5
+                // and stops at a max scale of 2
+                if (scale < 2) {
+                    scale += 0.15;
+                    yesBtn.style.transform = `scale(${scale})`;
+                }
+                
+                noCount++;
+            } else {
+                noBtn.style.display = "none";
+            }
+        }
+
+        function celebrate() {
+            playWin();
+            document.getElementById('question').innerHTML = "I knew you would accept it! 💖";
+            document.getElementById('btn-group').style.display = "none";
+            for(let i=0; i<25; i++) setTimeout(createHeart, i*60);
+        }
+    </script>
+</body>
+</html>
